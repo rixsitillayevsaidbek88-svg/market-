@@ -1,0 +1,48 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}{% if action == 'add' %}Kategoriya qo'shish{% else %}Kategoriyani tahrirlash{% endif %}{% endblock %}
+{% block page_title %}{% if action == 'add' %}Yangi kategoriya{% else %}Kategoriyani tahrirlash{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="bg-white rounded-3 p-4 shadow-sm">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label fw-600">Kategoriya nomi *</label>
+            {{ form.name }}
+            {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-600">Ikonka</label>
+            {{ form.icon }}
+            <div class="form-text">Masalan: fa-laptop</div>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-600">Rasm</label>
+            {{ form.image }}
+            {% if category and category.image %}<img src="{{ category.image.url }}" alt="{{ category.name }}" class="mt-2" style="height:70px;border-radius:6px;object-fit:cover">{% endif %}
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-600">Tavsif</label>
+            {{ form.description }}
+          </div>
+          <div class="col-md-6 d-flex align-items-center gap-2 pt-2">
+            {{ form.is_active }}
+            <label class="form-check-label fw-600">Aktiv</label>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-600">Tartib raqami</label>
+            {{ form.order }}
+          </div>
+        </div>
+        <div class="d-flex gap-3 mt-4">
+          <button type="submit" class="btn btn-primary px-5"><i class="fas fa-save me-1"></i>Saqlash</button>
+          <a href="{% url 'admin_panel:category_list' %}" class="btn btn-outline-secondary">Bekor qilish</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/">Bosh sahifa</a></li>
+      <li class="breadcrumb-item"><a href="/products/">Mahsulotlar</a></li>
+      {% if product.category %}
+      <li class="breadcrumb-item"><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></li>
+      {% endif %}
+      <li class="breadcrumb-item active">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <!-- ===== IMAGE GALLERY ===== -->
+    <div class="col-md-5">
+      <div class="product-detail-img-main">
+        {% if product.image %}
+          <img id="main-product-img" src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+          <img id="main-product-img" src="{% static 'images/no-image.svg' %}" alt="{{ product.name }}">
+        {% endif %}
+      </div>
+      {% if extra_images %}
+      <div class="img-thumbs">
+        <div class="img-thumb active" data-src="{{ product.image.url }}">
+          <img src="{{ product.image.url }}" alt="">
+        </div>
+        {% for img in extra_images %}
+        <div class="img-thumb" data-src="{{ img.image.url }}">
+          <img src="{{ img.image.url }}" alt="{{ img.alt_text }}">
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- ===== PRODUCT INFO ===== -->
+    <div class="col-md-7">
+      {% if product.category %}
+        <a href="{{ product.category.get_absolute_url }}" class="product-category d-inline-block mb-2">
+          {{ product.category.name }}
+        </a>
+      {% endif %}
+
+      <h1 class="fw-800 mb-3" style="font-size:1.6rem;line-height:1.3">{{ product.name }}</h1>
+
+      <!-- Rating -->
+      {% if product.rating > 0 %}
+      <div class="product-rating mb-3">
+        <span class="stars">
+          {% with r=product.rating|floatformat:"0" %}
+          {% for i in "12345" %}
+            {% if forloop.counter <= r|add:"0" %}<i class="fas fa-star"></i>
+            {% else %}<i class="far fa-star"></i>{% endif %}
+          {% endfor %}
+          {% endwith %}
+        </span>
+        <span class="text-muted">{{ product.rating }}/5 ({{ product.review_count }} ta izoh)</span>
+        <span class="ms-3 text-muted small"><i class="fas fa-shopping-bag me-1"></i>{{ product.sold_count }} ta sotilgan</span>
+      </div>
+      {% endif %}
+
+      <!-- Price -->
+      <div class="d-flex align-items-end gap-3 mb-3">
+        <div class="product-detail-price">{{ product.price|floatformat:"0"|intcomma }} so'm</div>
+        {% if product.old_price %}
+          <div class="product-detail-old-price">{{ product.old_price|floatformat:"0"|intcomma }} so'm</div>
+          <span class="badge bg-danger fs-6">-{{ product.effective_discount }}%</span>
+        {% endif %}
+      </div>
+
+      <!-- Stock -->
+      {% if product.is_in_stock %}
+        <span class="stock-badge in-stock mb-3 d-inline-flex">
+          <i class="fas fa-check-circle"></i> Mavjud ({{ product.stock }} dona)
+        </span>
+      {% else %}
+        <span class="stock-badge out-stock mb-3 d-inline-flex">
+          <i class="fas fa-times-circle"></i> Tugagan
+        </span>
+      {% endif %}
+
+      <hr class="divider">
+
+      <!-- Description -->
+      {% if product.description %}
+      <div class="mb-4">
+        <h5 class="fw-700 mb-2">Tavsif</h5>
+        <p class="text-muted" style="line-height:1.7">{{ product.description|linebreaks }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Quantity and buttons -->
+      {% if product.is_in_stock %}
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="qty-control">
+          <button class="qty-btn" id="detail-qty-minus" type="button">−</button>
+          <input type="number" class="qty-input" id="detail-qty" value="1" min="1" max="{{ product.stock }}" style="width:60px">
+          <button class="qty-btn" id="detail-qty-plus" type="button">+</button>
+        </div>
+      </div>
+      <div class="d-flex gap-3 flex-wrap">
+        <button class="btn-add-cart flex-grow-1 py-3"
+                data-product="{{ product.id }}"
+                id="detail-add-cart"
+                style="font-size:1rem">
+          <i class="fas fa-shopping-cart"></i> Savatchaga qo'shish
+        </button>
+        <a href="{% url 'orders:checkout' %}" class="btn-secondary-custom py-3 px-4" onclick="return addAndCheckout({{ product.id }})">
+          <i class="fas fa-bolt"></i> Hozir sotib ol
+        </a>
+      </div>
+      {% else %}
+      <button class="btn-add-cart py-3 w-100" disabled>
+        <i class="fas fa-times-circle"></i> Mahsulot tugagan
+      </button>
+      {% endif %}
+
+      <div class="mt-3">
+        <button class="card-action-btn fav-btn me-2 {% if is_favorite %}active{% endif %}"
+                data-product="{{ product.id }}"
+                title="{% if is_favorite %}Sevimlilardan olib tashlash{% else %}Sevimlilarga qo'shish{% endif %}"
+                style="width:auto;border-radius:8px;padding:8px 16px;gap:6px;display:inline-flex">
+          <i class="fas fa-heart"></i>
+          <span>{% if is_favorite %}Sevimlilardan olib tashlash{% else %}Sevimlilarga qo'shish{% endif %}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RELATED PRODUCTS ===== -->
+  {% if related %}
+  <section class="mt-5">
+    <div class="section-header">
+      <h2 class="section-title">O'xshash mahsulotlar</h2>
+    </div>
+    {% include 'includes/product_grid.html' with products=related %}
+  </section>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Qty control for detail page
+const qtyInput = document.getElementById('detail-qty');
+const addCartBtn = document.getElementById('detail-add-cart');
+
+document.getElementById('detail-qty-minus')?.addEventListener('click', () => {
+  let val = parseInt(qtyInput.value) || 1;
+  if (val > 1) { qtyInput.value = val - 1; addCartBtn.dataset.qty = val - 1; }
+});
+
+document.getElementById('detail-qty-plus')?.addEventListener('click', () => {
+  let val = parseInt(qtyInput.value) || 1;
+  const max = parseInt(qtyInput.max) || 99;
+  if (val < max) { qtyInput.value = val + 1; addCartBtn.dataset.qty = val + 1; }
+});
+
+qtyInput?.addEventListener('change', () => {
+  if (addCartBtn) addCartBtn.dataset.qty = qtyInput.value;
+});
+
+function addAndCheckout(productId) {
+  const qty = parseInt(qtyInput?.value || 1);
+  Cart.add(productId, qty);
+  return true;
+}
+</script>
+{% endblock %}

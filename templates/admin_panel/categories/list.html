@@ -1,0 +1,46 @@
+{% extends 'admin_panel/base.html' %}
+{% load humanize %}
+{% block title %}Kategoriyalar{% endblock %}
+{% block page_title %}Kategoriyalar{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <p class="text-muted mb-0">Mahsulotlarni tartibga solish uchun kategoriyalar</p>
+  <a href="{% url 'admin_panel:category_add' %}" class="btn btn-primary">
+    <i class="fas fa-plus me-1"></i> Yangi kategoriya
+  </a>
+</div>
+
+<div class="admin-table">
+  <table>
+    <thead>
+      <tr><th>Nomi</th><th>Slug</th><th>Mahsulotlar</th><th>Holat</th><th>Tartib</th><th>Amallar</th></tr>
+    </thead>
+    <tbody>
+      {% for category in categories %}
+      <tr>
+        <td>
+          <div class="fw-600">{% if category.icon %}<i class="fas {{ category.icon }} me-2 text-primary"></i>{% endif %}{{ category.name }}</div>
+          {% if category.description %}<div class="text-muted small">{{ category.description|truncatechars:70 }}</div>{% endif %}
+        </td>
+        <td class="text-muted small">{{ category.slug }}</td>
+        <td><span class="badge bg-primary">{{ category.products.count }}</span></td>
+        <td><span class="badge {% if category.is_active %}bg-success{% else %}bg-secondary{% endif %}">{% if category.is_active %}Aktiv{% else %}Deaktiv{% endif %}</span></td>
+        <td>{{ category.order }}</td>
+        <td>
+          <div class="d-flex gap-1">
+            <a href="{% url 'admin_panel:category_edit' category.id %}" class="btn btn-outline-primary btn-sm" title="Tahrirlash"><i class="fas fa-edit"></i></a>
+            <form method="post" action="{% url 'admin_panel:category_delete' category.id %}" onsubmit="return confirm('Kategoriyani o\'chirishni tasdiqlaysizmi?')">
+              {% csrf_token %}
+              <button class="btn btn-outline-danger btn-sm" title="O\'chirish"><i class="fas fa-trash"></i></button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center text-muted py-4">Hozircha kategoriya yo'q</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

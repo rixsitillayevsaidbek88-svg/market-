@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Sevimlilar{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h1 class="section-title mb-4"><i class="fas fa-heart me-2 text-danger"></i>Sevimli mahsulotlar</h1>
+
+  {% if favorites %}
+  <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3">
+    {% for fav in favorites %}
+    <div class="col" id="fav-card-{{ fav.product.id }}">
+      <div class="product-card h-100">
+        <a href="{{ fav.product.get_absolute_url }}" class="product-card-img d-block">
+          {% if fav.product.image %}
+            <img src="{{ fav.product.image.url }}" alt="{{ fav.product.name }}" loading="lazy">
+          {% else %}
+            <img src="{% static 'images/no-image.svg' %}" alt="">
+          {% endif %}
+          <div class="card-actions">
+            <button class="card-action-btn fav-btn active" data-product="{{ fav.product.id }}" title="Sevimlilardan olib tashlash">
+              <i class="fas fa-heart"></i>
+            </button>
+          </div>
+        </a>
+        <div class="product-card-body">
+          <div class="product-category">{{ fav.product.category.name }}</div>
+          <a href="{{ fav.product.get_absolute_url }}" class="text-decoration-none">
+            <div class="product-name">{{ fav.product.name }}</div>
+          </a>
+          <div class="product-price-wrap">
+            <span class="product-price">{{ fav.product.price|floatformat:"0"|intcomma }} so'm</span>
+            {% if fav.product.old_price %}
+              <span class="product-old-price">{{ fav.product.old_price|floatformat:"0"|intcomma }} so'm</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="product-card-footer">
+          {% if fav.product.is_in_stock %}
+            <button class="btn-add-cart" data-product="{{ fav.product.id }}">
+              <i class="fas fa-shopping-cart"></i> Savatchaga
+            </button>
+          {% else %}
+            <button class="btn-add-cart" disabled>Mavjud emas</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="fas fa-heart"></i>
+    <h4>Sevimlilar bo'sh</h4>
+    <p>Yoqtirgan mahsulotlaringizni bu yerga qo'shing.</p>
+    <a href="/products/" class="btn-primary-custom mt-3">
+      <i class="fas fa-shopping-bag"></i> Mahsulotlarni ko'rish
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

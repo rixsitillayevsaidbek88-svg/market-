@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Bosh sahifa{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- ===== HERO CAROUSEL ===== -->
+  {% if banners %}
+  <div id="heroCarousel" class="carousel slide hero-carousel" data-bs-ride="carousel" data-bs-interval="5000">
+    <div class="carousel-indicators">
+      {% for banner in banners %}
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="{{ forloop.counter0 }}"
+              {% if forloop.first %}class="active"{% endif %}></button>
+      {% endfor %}
+    </div>
+    <div class="carousel-inner">
+      {% for banner in banners %}
+      <div class="carousel-item {% if forloop.first %}active{% endif %}">
+        <div class="hero-slide">
+          <img src="{{ banner.image.url }}" alt="{{ banner.title }}">
+          <div class="hero-overlay">
+            <div class="hero-content">
+              {% if banner.discount_percent %}
+              <div class="hero-badge">🔥 AKSIYA</div>
+              {% endif %}
+              <h1 class="hero-title">{{ banner.title }}</h1>
+              {% if banner.description %}
+              <p class="hero-desc">{{ banner.description }}</p>
+              {% endif %}
+              {% if banner.discount_percent %}
+              <div class="hero-discount">
+                <i class="fas fa-tag"></i>
+                <span>Chegirma:</span>
+                <span class="pct">{{ banner.discount_percent }}%</span>
+              </div>
+              {% endif %}
+              <a href="{{ banner.button_url }}" class="hero-btn">
+                {{ banner.button_text }} <i class="fas fa-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if banners.count > 1 %}
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+      <i class="fas fa-chevron-left text-white"></i>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+      <i class="fas fa-chevron-right text-white"></i>
+    </button>
+    {% endif %}
+  </div>
+  {% else %}
+  <!-- Default banner when no promotions -->
+  <div class="hero-carousel">
+    <div class="hero-slide" style="background:linear-gradient(135deg,#6c3fe0 0%,#f97316 100%)">
+      <div class="hero-overlay" style="background:linear-gradient(90deg,rgba(30,27,46,0.6),transparent)">
+        <div class="hero-content">
+          <div class="hero-badge">✨ Zamonaviy va Sifatli</div>
+          <h1 class="hero-title">Aksessuarlar Kolleksiyasi</h1>
+          <p class="hero-desc">Kompyuter, telefon va noutbuklar uchun eng sifatli va hamyonbop aksessuarlar — sichqonchalar, klaviaturalar, naushniklar, kabel va chexollar.</p>
+          <a href="/products/" class="hero-btn">Xarid qilish <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ===== CATEGORIES ===== -->
+  <section class="mt-5">
+    <div class="section-header">
+      <h2 class="section-title">Kategoriyalar</h2>
+      <a href="/products/" class="section-link">Barchasi <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
+      {% for cat in categories %}
+      <div class="col">
+        <a href="{{ cat.get_absolute_url }}" class="text-decoration-none">
+          <div class="category-card">
+            <div class="category-icon">
+              {% if cat.icon %}
+                <i class="fas {{ cat.icon }}"></i>
+              {% else %}
+                <i class="fas fa-tag"></i>
+              {% endif %}
+            </div>
+            <div class="category-name">{{ cat.name }}</div>
+            <div class="category-count">{{ cat.product_count }} ta</div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ===== FEATURED PRODUCTS ===== -->
+  {% if featured_products %}
+  <section class="mt-5">
+    <div class="section-header">
+      <h2 class="section-title">Tanlangan mahsulotlar</h2>
+      <a href="/products/?sort=top_rated" class="section-link">Ko'proq <i class="fas fa-arrow-right"></i></a>
+    </div>
+    {% include 'includes/product_grid.html' with products=featured_products %}
+  </section>
+  {% endif %}
+
+  <!-- ===== DISCOUNTED PRODUCTS ===== -->
+  {% if discounted %}
+  <section class="mt-5">
+    <div class="section-header">
+      <h2 class="section-title" style="--c:var(--danger)">
+        <i class="fas fa-fire text-danger me-2"></i>Chegirmali mahsulotlar
+      </h2>
+      <a href="/products/?has_discount=on" class="section-link text-danger">Ko'proq <i class="fas fa-arrow-right"></i></a>
+    </div>
+    {% include 'includes/product_grid.html' with products=discounted %}
+  </section>
+  {% endif %}
+
+  <!-- ===== NEW ARRIVALS ===== -->
+  {% if new_products %}
+  <section class="mt-5">
+    <div class="section-header">
+      <h2 class="section-title">Yangi mahsulotlar</h2>
+      <a href="/products/?sort=newest" class="section-link">Ko'proq <i class="fas fa-arrow-right"></i></a>
+    </div>
+    {% include 'includes/product_grid.html' with products=new_products %}
+  </section>
+  {% endif %}
+
+  <!-- ===== BEST SELLERS ===== -->
+  {% if best_sellers %}
+  <section class="mt-5">
+    <div class="section-header">
+      <h2 class="section-title">Eng ko'p sotilgan</h2>
+      <a href="/products/?sort=best_selling" class="section-link">Ko'proq <i class="fas fa-arrow-right"></i></a>
+    </div>
+    {% include 'includes/product_grid.html' with products=best_sellers %}
+  </section>
+  {% endif %}
+
+  <!-- ===== HELP SECTION ===== -->
+  <section class="mt-5 mb-2">
+    <div class="row g-4">
+      <div class="col-md-3 col-6">
+        <div class="text-center p-4 bg-white rounded-3 shadow-sm card-hover">
+          <i class="fas fa-shipping-fast fa-2x text-primary mb-3"></i>
+          <h6 class="fw-700">Tez yetkazish</h6>
+          <p class="text-muted small mb-0">Toshkent bo'ylab 1-2 kun</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="text-center p-4 bg-white rounded-3 shadow-sm card-hover">
+          <i class="fas fa-shield-alt fa-2x text-success mb-3"></i>
+          <h6 class="fw-700">Kafolat</h6>
+          <p class="text-muted small mb-0">Barcha mahsulotlarga kafolat</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="text-center p-4 bg-white rounded-3 shadow-sm card-hover">
+          <i class="fas fa-undo fa-2x text-warning mb-3"></i>
+          <h6 class="fw-700">Qaytarish</h6>
+          <p class="text-muted small mb-0">14 kun ichida qaytarish</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="text-center p-4 bg-white rounded-3 shadow-sm card-hover">
+          <i class="fab fa-telegram fa-2x mb-3" style="color:#229ED9"></i>
+          <h6 class="fw-700">Yordam</h6>
+          <a href="https://t.me/{{ SUPPORT_TELEGRAM|cut:'@' }}" target="_blank" class="text-muted small">{{ SUPPORT_TELEGRAM }}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

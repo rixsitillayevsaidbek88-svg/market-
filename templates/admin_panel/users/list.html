@@ -1,0 +1,90 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Foydalanuvchilar{% endblock %}
+{% block page_title %}Foydalanuvchilar{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div></div>
+  <!-- Filter -->
+  <form method="get" class="d-flex gap-2 flex-wrap">
+    <input type="text" class="form-control form-control-sm" name="q" placeholder="Qidirish..." value="{{ search }}" style="width:200px">
+    <select class="form-select form-select-sm" name="status" onchange="this.form.submit()" style="width:160px">
+      <option value="">Barcha holatlar</option>
+      {% for val, label in status_choices %}
+      <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-search"></i></button>
+    <a href="{% url 'admin_panel:user_list' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times"></i></a>
+  </form>
+</div>
+
+<div class="admin-table">
+  <table>
+    <thead>
+      <tr>
+        <th>Foydalanuvchi</th><th>Telefon</th><th>Holat</th><th>Sana</th><th>Amallar</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in page_obj %}
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <img src="{{ user.get_avatar_url }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover">
+            <div>
+              <div class="fw-600 small">{{ user.get_full_name }}</div>
+              <div class="text-muted" style="font-size:0.75rem">@{{ user.username }}</div>
+            </div>
+          </div>
+        </td>
+        <td>{{ user.phone }}</td>
+        <td><span class="badge bg-{{ user.get_status_badge_class }}">{{ user.get_status_display }}</span></td>
+        <td class="text-muted small">{{ user.created_at|date:"d.m.Y" }}</td>
+        <td>
+          <div class="d-flex gap-1">
+            <a href="{% url 'admin_panel:user_detail' user.id %}" class="btn btn-outline-primary btn-sm" title="Ko'rish"><i class="fas fa-eye"></i></a>
+            {% if user.status == 'pending' %}
+            <form method="post" action="{% url 'admin_panel:user_action' user.id %}">
+              {% csrf_token %}<input type="hidden" name="action" value="approve">
+              <button class="btn btn-success btn-sm" title="Tasdiqlash"><i class="fas fa-check"></i></button>
+            </form>
+            <form method="post" action="{% url 'admin_panel:user_action' user.id %}">
+              {% csrf_token %}<input type="hidden" name="action" value="reject">
+              <button class="btn btn-danger btn-sm" title="Rad etish"><i class="fas fa-times"></i></button>
+            </form>
+            {% elif user.status == 'approved' %}
+            <form method="post" action="{% url 'admin_panel:user_action' user.id %}">
+              {% csrf_token %}<input type="hidden" name="action" value="block">
+              <button class="btn btn-warning btn-sm" title="Bloklash"><i class="fas fa-ban"></i></button>
+            </form>
+            {% elif user.status == 'blocked' %}
+            <form method="post" action="{% url 'admin_panel:user_action' user.id %}">
+              {% csrf_token %}<input type="hidden" name="action" value="unblock">
+              <button class="btn btn-success btn-sm" title="Blok ochish"><i class="fas fa-unlock"></i></button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="text-center text-muted py-4">Foydalanuvchi topilmadi</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-3">
+  <ul class="pagination pagination-sm justify-content-center">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ status_filter }}&q={{ search }}">‹</a></li>
+    {% endif %}
+    <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ status_filter }}&q={{ search }}">›</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

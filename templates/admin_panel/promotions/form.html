@@ -1,0 +1,72 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}{% if action == 'add' %}Yangi aksiya{% else %}Aksiyani tahrirlash{% endif %}{% endblock %}
+{% block page_title %}{% if action == 'add' %}Yangi aksiya yaratish{% else %}Aksiyani tahrirlash{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="bg-white rounded-3 p-4 shadow-sm">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-600">Aksiya nomi *</label>
+            {{ form.title }}
+            {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-600">Qisqa tavsif</label>
+            {{ form.description }}
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-600">Banner rasmi *</label>
+            {{ form.image }}
+            {% if promo and promo.image %}
+              <div class="mt-2"><img src="{{ promo.image.url }}" style="height:80px;border-radius:6px;object-fit:cover"></div>
+            {% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-600">Chegirma (%)</label>
+            {{ form.discount_percent }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-600">Tartib raqami</label>
+            {{ form.order }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-600">Tugma matni</label>
+            {{ form.button_text }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-600">Tugma havolasi</label>
+            {{ form.button_url }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-600">Boshlanish sanasi *</label>
+            {{ form.start_date }}
+            {% if form.start_date.errors %}<div class="text-danger small mt-1">{{ form.start_date.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-600">Tugash sanasi *</label>
+            {{ form.end_date }}
+            {% if form.end_date.errors %}<div class="text-danger small mt-1">{{ form.end_date.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-12 d-flex align-items-center gap-2">
+            {{ form.is_active }}
+            <label class="form-check-label fw-600">Aktiv</label>
+          </div>
+        </div>
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger mt-3">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="d-flex gap-3 mt-4">
+          <button type="submit" class="btn btn-primary px-5">
+            <i class="fas fa-save me-1"></i> Saqlash
+          </button>
+          <a href="{% url 'admin_panel:promotion_list' %}" class="btn btn-outline-secondary">Bekor qilish</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+# Django core
+Django==5.0.6
+django-environ==0.11.2
+whitenoise==6.7.0
+gunicorn==22.0.0
+
+# Database
+psycopg2-binary==2.9.9
+dj-database-url==2.2.0
+
+# Images
+Pillow==10.4.0
+
+# Forms & UI
+django-crispy-forms==2.3
+crispy-bootstrap5==2024.2
+
+# Telegram bot
+python-telegram-bot==21.4
+groq==1.6.0
+
+# Security
+django-ratelimit==4.1.0
+
+# Utilities
+python-decouple==3.8
+requests==2.32.3

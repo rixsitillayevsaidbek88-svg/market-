@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ro'yxatdan o'tish{% endblock %}
+
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center py-5" style="background:linear-gradient(135deg,var(--primary-light) 0%,var(--gray-100) 100%)">
+  <div class="auth-card mx-3" style="max-width:520px;width:100%">
+
+    <div class="auth-logo">
+      <div class="logo-big"><i class="fas fa-gem"></i></div>
+      <h2 class="auth-title">Ro'yxatdan o'tish</h2>
+      <p class="auth-subtitle">TechShop'ga qo'shiling</p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="row g-3">
+        <!-- First name -->
+        <div class="col-6">
+          <label class="form-label" for="{{ form.first_name.id_for_label }}">
+            <i class="fas fa-user me-1 text-primary"></i>{{ form.first_name.label }}
+          </label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}
+            <div class="invalid-feedback d-block">{{ form.first_name.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Last name -->
+        <div class="col-6">
+          <label class="form-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}
+            <div class="invalid-feedback d-block">{{ form.last_name.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Username -->
+        <div class="col-12">
+          <label class="form-label" for="{{ form.username.id_for_label }}">
+            <i class="fas fa-at me-1 text-primary"></i>{{ form.username.label }}
+          </label>
+          {{ form.username }}
+          {% if form.username.errors %}
+            <div class="invalid-feedback d-block">{{ form.username.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Phone -->
+        <div class="col-12">
+          <label class="form-label" for="phone-input">
+            <i class="fas fa-phone me-1 text-primary"></i>{{ form.phone.label }}
+          </label>
+          {{ form.phone }}
+          {% if form.phone.errors %}
+            <div class="invalid-feedback d-block">{{ form.phone.errors.0 }}</div>
+          {% endif %}
+          <div class="form-text">Format: +998 99 475 57 50</div>
+        </div>
+
+        <!-- Password -->
+        <div class="col-6">
+          <label class="form-label">
+            <i class="fas fa-lock me-1 text-primary"></i>{{ form.password1.label }}
+          </label>
+          <div class="position-relative">
+            {{ form.password1 }}
+            <button type="button" class="btn position-absolute end-0 top-50 translate-middle-y pe-3 bg-transparent border-0" onclick="togglePwd('id_password1',this)">
+              <i class="fas fa-eye text-muted"></i>
+            </button>
+          </div>
+          {% if form.password1.errors %}
+            <div class="invalid-feedback d-block">{{ form.password1.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Password confirm -->
+        <div class="col-6">
+          <label class="form-label">{{ form.password2.label }}</label>
+          <div class="position-relative">
+            {{ form.password2 }}
+            <button type="button" class="btn position-absolute end-0 top-50 translate-middle-y pe-3 bg-transparent border-0" onclick="togglePwd('id_password2',this)">
+              <i class="fas fa-eye text-muted"></i>
+            </button>
+          </div>
+          {% if form.password2.errors %}
+            <div class="invalid-feedback d-block">{{ form.password2.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Non-field errors -->
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger mt-3 small">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+      {% endif %}
+
+      <button type="submit" class="btn-primary-custom w-100 mt-4 py-3 justify-content-center" style="font-size:1rem">
+        <i class="fas fa-user-plus"></i> Ro'yxatdan o'tish
+      </button>
+    </form>
+
+    <div class="text-center mt-4 text-muted small">
+      Hisobingiz bormi? <a href="{% url 'users:login' %}" class="text-primary fw-600">Kirish</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePwd(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const icon = btn.querySelector('i');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.className = 'fas fa-eye-slash text-muted';
+  } else {
+    input.type = 'password';
+    icon.className = 'fas fa-eye text-muted';
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}
+  {% if current_category %}{{ current_category.name }}{% else %}Mahsulotlar{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+
+    <!-- ===== FILTER SIDEBAR ===== -->
+    <div class="col-lg-3 d-none d-lg-block">
+      <div class="filter-card">
+        <div class="filter-title"><i class="fas fa-sliders-h"></i> Filterlar</div>
+
+        <form method="get" id="filter-form">
+          <!-- Category -->
+          <div class="filter-group">
+            <div class="filter-group-label">Kategoriya</div>
+            {% for cat in categories %}
+            <div class="form-check mb-1">
+              <input class="form-check-input" type="radio" name="category" value="{{ cat.id }}"
+                     id="cat{{ cat.id }}"
+                     {% if form.category.value == cat.id|stringformat:"s" %}checked{% endif %}
+                     onchange="document.getElementById('filter-form').submit()">
+              <label class="form-check-label small" for="cat{{ cat.id }}">
+                {{ cat.name }} <span class="text-muted">({{ cat.product_count }})</span>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Price range -->
+          <div class="filter-group">
+            <div class="filter-group-label">Narx oralig'i (so'm)</div>
+            <div class="price-range">
+              <input type="number" class="form-control form-control-sm" name="price_min"
+                     id="price-min" placeholder="0" value="{{ form.price_min.value|default:'' }}">
+              <span>—</span>
+              <input type="number" class="form-control form-control-sm" name="price_max"
+                     id="price-max" placeholder="Max" value="{{ form.price_max.value|default:'' }}">
+            </div>
+          </div>
+
+          <!-- Other filters -->
+          <div class="filter-group">
+            <div class="filter-group-label">Boshqa</div>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="has_discount" value="on"
+                     id="has_discount" {% if form.has_discount.value %}checked{% endif %}>
+              <label class="form-check-label small" for="has_discount">Chegirmalilari</label>
+            </div>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="in_stock" value="on"
+                     id="in_stock" {% if form.in_stock.value %}checked{% endif %}>
+              <label class="form-check-label small" for="in_stock">Mavjudlari</label>
+            </div>
+          </div>
+
+          <!-- Sort -->
+          <div class="filter-group">
+            <div class="filter-group-label">Saralash</div>
+            <select class="form-select form-select-sm" name="sort" onchange="this.form.submit()">
+              <option value="">Saralash</option>
+              <option value="price_asc" {% if form.sort.value == 'price_asc' %}selected{% endif %}>Arzonidan qimmatiga</option>
+              <option value="price_desc" {% if form.sort.value == 'price_desc' %}selected{% endif %}>Qimmatidan arzoniga</option>
+              <option value="newest" {% if form.sort.value == 'newest' %}selected{% endif %}>Yangi mahsulotlar</option>
+              <option value="best_selling" {% if form.sort.value == 'best_selling' %}selected{% endif %}>Ko'p sotilgan</option>
+              <option value="top_rated" {% if form.sort.value == 'top_rated' %}selected{% endif %}>Yuqori reytingli</option>
+            </select>
+          </div>
+
+          <!-- Hidden fields to preserve other params -->
+          {% if form.q.value %}
+            <input type="hidden" name="q" value="{{ form.q.value }}">
+          {% endif %}
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn-primary-custom w-100 py-2 justify-content-center" style="font-size:0.875rem">
+              <i class="fas fa-filter"></i> Filter
+            </button>
+            <a href="/products/" class="btn-secondary-custom py-2 px-3" title="Tozalash">
+              <i class="fas fa-times"></i>
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===== PRODUCT LIST ===== -->
+    <div class="col-lg-9">
+      <!-- Header -->
+      <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+        <div>
+          {% if current_category %}
+            <h1 class="section-title mb-1">{{ current_category.name }}</h1>
+          {% elif form.q.value %}
+            <h1 class="section-title mb-1">"{{ form.q.value }}" natijalar</h1>
+          {% else %}
+            <h1 class="section-title mb-1">Barcha mahsulotlar</h1>
+          {% endif %}
+          <span class="text-muted small">{{ total_count }} ta mahsulot topildi</span>
+        </div>
+
+        <!-- Mobile filter button -->
+        <button class="btn btn-outline-secondary btn-sm d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#filterOffcanvas">
+          <i class="fas fa-sliders-h me-1"></i> Filter
+        </button>
+
+        <!-- Sort (desktop) -->
+        <form method="get" class="d-none d-lg-block">
+          {% if form.q.value %}<input type="hidden" name="q" value="{{ form.q.value }}">{% endif %}
+          {% if form.category.value %}<input type="hidden" name="category" value="{{ form.category.value }}">{% endif %}
+          <select class="form-select form-select-sm" name="sort" style="width:200px" onchange="this.form.submit()">
+            <option value="">Saralash</option>
+            <option value="price_asc" {% if form.sort.value == 'price_asc' %}selected{% endif %}>Arzonidan qimmatiga</option>
+            <option value="price_desc" {% if form.sort.value == 'price_desc' %}selected{% endif %}>Qimmatidan arzoniga</option>
+            <option value="newest" {% if form.sort.value == 'newest' %}selected{% endif %}>Yangi mahsulotlar</option>
+            <option value="best_selling" {% if form.sort.value == 'best_selling' %}selected{% endif %}>Ko'p sotilgan</option>
+            <option value="top_rated" {% if form.sort.value == 'top_rated' %}selected{% endif %}>Yuqori reytingli</option>
+          </select>
+        </form>
+      </div>
+
+      <!-- Products -->
+      {% include 'includes/product_grid.html' with products=page_obj %}
+
+      <!-- Pagination -->
+      {% if page_obj.has_other_pages %}
+      <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+          {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">
+              <i class="fas fa-chevron-left"></i>
+            </a>
+          </li>
+          {% endif %}
+          {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+              <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+              <li class="page-item">
+                <a class="page-link" href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ num }}">{{ num }}</a>
+              </li>
+            {% endif %}
+          {% endfor %}
+          {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">
+              <i class="fas fa-chevron-right"></i>
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Filter Offcanvas -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="filterOffcanvas">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title"><i class="fas fa-sliders-h me-2"></i>Filterlar</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body">
+    <form method="get">
+      <div class="mb-3">
+        <label class="form-label fw-600 small">Kategoriya</label>
+        <select class="form-select" name="category">
+          <option value="">Barchasi</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if form.category.value == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-600 small">Narx oralig'i</label>
+        <div class="price-range">
+          <input type="number" class="form-control form-control-sm" name="price_min" placeholder="0" value="{{ form.price_min.value|default:'' }}">
+          <span>—</span>
+          <input type="number" class="form-control form-control-sm" name="price_max" placeholder="Max" value="{{ form.price_max.value|default:'' }}">
+        </div>
+      </div>
+      <div class="mb-3">
+        <div class="form-check"><input class="form-check-input" type="checkbox" name="has_discount" value="on" {% if form.has_discount.value %}checked{% endif %}><label class="form-check-label">Chegirmalilari</label></div>
+        <div class="form-check"><input class="form-check-input" type="checkbox" name="in_stock" value="on" {% if form.in_stock.value %}checked{% endif %}><label class="form-check-label">Mavjudlari</label></div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-600 small">Saralash</label>
+        <select class="form-select" name="sort">
+          <option value="">Saralash</option>
+          <option value="price_asc">Arzonidan qimmatiga</option>
+          <option value="price_desc">Qimmatidan arzoniga</option>
+          <option value="newest">Yangi mahsulotlar</option>
+          <option value="best_selling">Ko'p sotilgan</option>
+          <option value="top_rated">Yuqori reytingli</option>
+        </select>
+      </div>
+      {% if form.q.value %}<input type="hidden" name="q" value="{{ form.q.value }}">{% endif %}
+      <button type="submit" class="btn-primary-custom w-100 justify-content-center">Filter qo'llash</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

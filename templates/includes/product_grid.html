@@ -1,0 +1,93 @@
+{% load static %}
+{% load humanize %}
+<div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-xl-6 g-3">
+  {% for product in products %}
+  <div class="col">
+    <div class="product-card h-100">
+      <!-- Image -->
+      <a href="{{ product.get_absolute_url }}" class="product-card-img d-block">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+        {% else %}
+          <img src="{% static 'images/no-image.svg' %}" alt="{{ product.name }}">
+        {% endif %}
+
+        <!-- Badges -->
+        <div class="product-badges">
+          {% if product.effective_discount > 0 %}
+            <span class="badge-discount">-{{ product.effective_discount }}%</span>
+          {% endif %}
+          {% if not product.is_in_stock %}
+            <span class="badge-out">Tugagan</span>
+          {% endif %}
+        </div>
+
+        <!-- Action buttons -->
+        <div class="card-actions">
+          <button class="card-action-btn fav-btn {% if product.id in user_favorites %}active{% endif %}"
+                  data-product="{{ product.id }}"
+                  title="{% if product.id in user_favorites %}Sevimlilardan olib tashlash{% else %}Sevimlilarga qo'shish{% endif %}">
+            <i class="fas fa-heart"></i>
+          </button>
+          <a href="{{ product.get_absolute_url }}" class="card-action-btn" title="Ko'rish">
+            <i class="fas fa-eye"></i>
+          </a>
+        </div>
+      </a>
+
+      <!-- Body -->
+      <div class="product-card-body">
+        {% if product.category %}
+          <div class="product-category">{{ product.category.name }}</div>
+        {% endif %}
+        <a href="{{ product.get_absolute_url }}" class="text-decoration-none">
+          <div class="product-name">{{ product.name }}</div>
+        </a>
+        {% if product.rating > 0 %}
+        <div class="product-rating">
+          <span class="stars">
+            {% with r=product.rating|floatformat:"0"|add:"0" %}
+            {% for i in "12345" %}
+              {% if forloop.counter <= r|add:"0" %}
+                <i class="fas fa-star"></i>
+              {% else %}
+                <i class="far fa-star"></i>
+              {% endif %}
+            {% endfor %}
+            {% endwith %}
+          </span>
+          <span class="rating-count">({{ product.review_count }})</span>
+        </div>
+        {% endif %}
+        <div class="product-price-wrap">
+          <span class="product-price">{{ product.price|floatformat:"0"|intcomma }} so'm</span>
+          {% if product.old_price %}
+            <span class="product-old-price">{{ product.old_price|floatformat:"0"|intcomma }} so'm</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="product-card-footer">
+        {% if product.is_in_stock %}
+          <button class="btn-add-cart" data-product="{{ product.id }}" data-qty="1">
+            <i class="fas fa-shopping-cart"></i> Savatchaga
+          </button>
+        {% else %}
+          <button class="btn-add-cart" disabled>
+            <i class="fas fa-times-circle"></i> Mavjud emas
+          </button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="empty-state">
+      <i class="fas fa-box-open d-block"></i>
+      <h4>Mahsulot topilmadi</h4>
+      <p>Hozircha bu bo'limda mahsulot yo'q.</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>

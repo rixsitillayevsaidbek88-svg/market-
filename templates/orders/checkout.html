@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Buyurtma berish{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h1 class="section-title mb-4"><i class="fas fa-credit-card me-2"></i>Buyurtma berish</h1>
+
+  <div class="row g-4">
+    <!-- Form -->
+    <div class="col-lg-7">
+      <div class="bg-white rounded-3 p-4 shadow-sm">
+        <h5 class="fw-700 mb-4">Yetkazib berish ma'lumotlari</h5>
+
+        <form method="post" id="checkout-form" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">Ism</label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}<div class="invalid-feedback d-block">{{ form.first_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-6">
+              <label class="form-label">Familiya</label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}<div class="invalid-feedback d-block">{{ form.last_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Telefon raqam</label>
+              {{ form.phone }}
+              {% if form.phone.errors %}<div class="invalid-feedback d-block">{{ form.phone.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Manzil</label>
+              {{ form.address }}
+              {% if form.address.errors %}<div class="invalid-feedback d-block">{{ form.address.errors.0 }}</div>{% endif %}
+              <div class="form-text">Shahar, ko'cha, uy raqami va boshqa ma'lumotlar</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Izoh (ixtiyoriy)</label>
+              {{ form.note }}
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary-custom w-100 mt-4 py-3 justify-content-center" style="font-size:1rem">
+            <i class="fas fa-check-circle"></i> Buyurtmani tasdiqlash
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Order summary -->
+    <div class="col-lg-5">
+      <div class="cart-summary">
+        <h5 class="fw-700 mb-3">Buyurtma</h5>
+
+        {% for item in items %}
+        <div class="d-flex gap-2 mb-3 align-items-center">
+          {% if item.product.image %}
+            <img src="{{ item.product.image.url }}" alt=""
+                 style="width:50px;height:50px;object-fit:cover;border-radius:8px;flex-shrink:0">
+          {% endif %}
+          <div class="flex-grow-1">
+            <div class="small fw-600">{{ item.product.name }}</div>
+            <div class="text-muted small">{{ item.quantity }} ta × {{ item.product.price|floatformat:"0"|intcomma }} so'm</div>
+          </div>
+          <div class="small fw-700 text-primary">{{ item.subtotal|floatformat:"0"|intcomma }} so'm</div>
+        </div>
+        {% endfor %}
+
+        <hr class="divider">
+
+        <div class="cart-summary-row">
+          <span>Mahsulotlar</span>
+          <span>{{ cart.total_items }} ta</span>
+        </div>
+        {% if cart.total_discount > 0 %}
+        <div class="cart-summary-row">
+          <span>Tejash</span>
+          <span class="text-success">-{{ cart.total_discount|floatformat:"0"|intcomma }} so'm</span>
+        </div>
+        {% endif %}
+        <div class="cart-summary-row">
+          <span>Yetkazib berish</span>
+          <span class="text-success">Bepul</span>
+        </div>
+
+        <div class="cart-summary-total">
+          <span>Jami</span>
+          <span class="amount">{{ cart.total_price|floatformat:"0"|intcomma }} so'm</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

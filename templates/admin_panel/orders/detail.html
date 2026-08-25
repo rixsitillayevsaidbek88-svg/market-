@@ -1,0 +1,56 @@
+{% extends 'admin_panel/base.html' %}
+{% load humanize %}
+{% block title %}Buyurtma #{{ order.id }}{% endblock %}
+{% block page_title %}Buyurtma #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="bg-white rounded-3 p-4 shadow-sm mb-4">
+      <h6 class="fw-700 mb-3">Mahsulotlar</h6>
+      {% for item in order.items.all %}
+      <div class="d-flex gap-3 align-items-center mb-3 pb-3 border-bottom">
+        {% if item.product_image %}
+          <img src="{{ item.product_image }}" style="width:50px;height:50px;object-fit:cover;border-radius:6px" onerror="this.style.display='none'">
+        {% endif %}
+        <div class="flex-grow-1">
+          <div class="fw-600 small">{{ item.product_name }}</div>
+          <div class="text-muted small">{{ item.quantity }} × {{ item.price|floatformat:"0"|intcomma }} so'm</div>
+        </div>
+        <div class="fw-700 text-primary small">{{ item.subtotal|floatformat:"0"|intcomma }} so'm</div>
+      </div>
+      {% endfor %}
+      <div class="d-flex justify-content-between fw-800">
+        <span>Jami:</span>
+        <span class="text-primary">{{ order.total_price|floatformat:"0"|intcomma }} so'm</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="bg-white rounded-3 p-4 shadow-sm mb-3">
+      <h6 class="fw-700 mb-3">Mijoz ma'lumotlari</h6>
+      <div class="d-flex flex-column gap-2 small">
+        <div><span class="text-muted">Ism: </span><span class="fw-600">{{ order.first_name }} {{ order.last_name }}</span></div>
+        <div><span class="text-muted">Telefon: </span><a href="tel:{{ order.phone }}">{{ order.phone }}</a></div>
+        <div><span class="text-muted">Manzil: </span><span>{{ order.address }}</span></div>
+        {% if order.note %}<div><span class="text-muted">Izoh: </span><span>{{ order.note }}</span></div>{% endif %}
+        <div><span class="text-muted">Sana: </span><span>{{ order.created_at|date:"d.m.Y H:i" }}</span></div>
+      </div>
+    </div>
+    <div class="bg-white rounded-3 p-4 shadow-sm">
+      <h6 class="fw-700 mb-3">Holat o'zgartirish</h6>
+      <form method="post" action="{% url 'admin_panel:order_status' order.id %}">
+        {% csrf_token %}
+        <select class="form-select mb-3" name="status">
+          {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="fas fa-save me-1"></i> Saqlash
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

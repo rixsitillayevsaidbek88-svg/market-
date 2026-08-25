@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Savatcha{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h1 class="section-title mb-4">
+    <i class="fas fa-shopping-cart me-2"></i>Savatcha
+  </h1>
+
+  {% if items %}
+  <div class="row g-4">
+    <!-- Cart items -->
+    <div class="col-lg-8">
+      {% for item in items %}
+      <div class="cart-item" id="cart-item-{{ item.id }}">
+        <a href="{{ item.product.get_absolute_url }}">
+          {% if item.product.image %}
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="cart-item-img">
+          {% else %}
+            <img src="{% static 'images/no-image.svg' %}" alt="" class="cart-item-img">
+          {% endif %}
+        </a>
+        <div class="cart-item-info">
+          <a href="{{ item.product.get_absolute_url }}" class="cart-item-name text-decoration-none text-dark">
+            {{ item.product.name }}
+          </a>
+          {% if item.product.category %}
+            <div class="text-muted small">{{ item.product.category.name }}</div>
+          {% endif %}
+          <div class="cart-item-price mt-1" id="subtotal-{{ item.id }}">
+            {{ item.subtotal|floatformat:"0"|intcomma }} so'm
+          </div>
+        </div>
+        <div class="d-flex flex-column align-items-end gap-2">
+          <div class="qty-control">
+            <button class="qty-btn" data-action="minus" data-item="{{ item.id }}">−</button>
+            <input type="number" class="qty-input" value="{{ item.quantity }}"
+                   min="1" max="{{ item.product.stock }}" data-item="{{ item.id }}">
+            <button class="qty-btn" data-action="plus" data-item="{{ item.id }}">+</button>
+          </div>
+          <button class="btn btn-outline-danger btn-sm btn-remove-cart" data-item="{{ item.id }}">
+            <i class="fas fa-trash me-1"></i>O'chirish
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Clear cart -->
+      <form method="post" action="{% url 'products:clear_cart' %}" class="mt-2 text-end"
+            onsubmit="return confirm('Savatchani tozalamoqchimisiz?')">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary btn-sm">
+          <i class="fas fa-trash me-1"></i>Savatchani tozalash
+        </button>
+      </form>
+    </div>
+
+    <!-- Summary -->
+    <div class="col-lg-4">
+      <div class="cart-summary">
+        <h5 class="fw-700 mb-3">Buyurtma xulosasi</h5>
+
+        <div class="cart-summary-row">
+          <span>Mahsulotlar</span>
+          <span>{{ cart.total_items }} ta</span>
+        </div>
+        {% if cart.total_discount > 0 %}
+        <div class="cart-summary-row">
+          <span>Chegirma</span>
+          <span class="text-danger">-{{ cart.total_discount|floatformat:"0"|intcomma }} so'm</span>
+        </div>
+        {% endif %}
+        <div class="cart-summary-row">
+          <span>Yetkazib berish</span>
+          <span class="text-success">Bepul</span>
+        </div>
+
+        <div class="cart-summary-total">
+          <span class="fw-700">Jami</span>
+          <span class="amount" id="cart-total">{{ cart.total_price|floatformat:"0"|intcomma }} so'm</span>
+        </div>
+
+        {% if request.user.is_authenticated %}
+          {% if request.user.is_approved %}
+            <a href="{% url 'orders:checkout' %}" class="btn-primary-custom w-100 mt-4 justify-content-center py-3">
+              <i class="fas fa-credit-card"></i> Buyurtma berish
+            </a>
+          {% else %}
+            <div class="alert alert-warning mt-3 small">
+              Buyurtma berish uchun hisobingiz tasdiqlanishi kerak.
+            </div>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'users:login' %}?next={% url 'orders:checkout' %}"
+             class="btn-primary-custom w-100 mt-4 justify-content-center py-3">
+            <i class="fas fa-sign-in-alt"></i> Kirish va buyurtma berish
+          </a>
+        {% endif %}
+
+        <a href="/products/" class="btn-secondary-custom w-100 mt-2 justify-content-center py-2">
+          <i class="fas fa-arrow-left"></i> Xaridni davom ettirish
+        </a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <!-- Empty cart -->
+  <div class="empty-state">
+    <i class="fas fa-shopping-cart"></i>
+    <h4>Savatcha bo'sh</h4>
+    <p>Hali hech narsa qo'shmadingiz.</p>
+    <a href="/products/" class="btn-primary-custom mt-3">
+      <i class="fas fa-shopping-bag"></i> Xarid qilishni boshlash
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
